@@ -1,0 +1,103 @@
+#!/bin/sh
+# Gradle wrapper script
+GRADLE_WRAPPER_JAR="gradle/wrapper/gradle-wrapper.jar"
+GRADLE_WRAPPER_PROPERTIES="gradle/wrapper/gradle-wrapper.properties"
+
+# Find java
+if [ -n "$JAVA_HOME" ] ; then
+    JAVACMD="$JAVA_HOME/bin/java"
+else
+    JAVACMD="java"
+fi
+
+exec "$JAVACMD" -classpath "$GRADLE_WRAPPER_JAR" org.gradle.wrapper.GradleWrapperMain "$@"
+
+# 🔋 Монитор Батареи — Android приложение
+
+## Что умеет приложение
+
+- **Голосовое уведомление**: "Зарядка началась" — при подключении зарядки
+- **Голосовое уведомление**: "Зарядка отключена" — при отключении зарядки  
+- **Голосовое уведомление**: "Внимание! Заряд батареи ниже двадцати процентов" — когда заряд упал ниже 20%
+- Push-уведомления с вибрацией для всех событий
+- Работает в фоне и после перезагрузки телефона
+- Показывает текущий уровень заряда в строке уведомлений
+
+---
+
+## Как установить
+
+### Вариант 1: Android Studio (рекомендуется)
+
+1. Установите [Android Studio](https://developer.android.com/studio)
+2. Откройте папку `BatteryMonitor` как проект
+3. Подключите телефон через USB (включите "Режим разработчика")
+4. Нажмите зелёную кнопку ▶️ Run
+5. Приложение установится на телефон
+
+### Вариант 2: Командная строка
+
+```bash
+# В папке BatteryMonitor:
+./gradlew assembleDebug
+# APK будет в: app/build/outputs/apk/debug/app-debug.apk
+```
+
+Затем перенесите APK на телефон и установите (нужно разрешить установку из неизвестных источников).
+
+---
+
+## Структура проекта
+
+```
+BatteryMonitor/
+├── app/src/main/
+│   ├── java/com/batterymonitor/
+│   │   ├── MainActivity.java       — главный экран
+│   │   ├── BatteryService.java     — фоновый сервис (мозг приложения)
+│   │   └── BootReceiver.java       — автозапуск после перезагрузки
+│   ├── res/
+│   │   ├── layout/activity_main.xml
+│   │   └── values/strings.xml, themes.xml
+│   └── AndroidManifest.xml
+```
+
+---
+
+## Требования
+
+- Android 5.0+ (API 21+)
+- На телефоне должны быть голосовые данные TTS для русского языка
+  (Настройки → Управление устройством → Специальные возможности → Синтез речи)
+
+---
+
+## Примечание о TTS (голос)
+
+Приложение использует встроенный Text-to-Speech Android. Если голос не работает:
+1. Зайдите в **Настройки → Специальные возможности → Синтез речи**
+2. Выберите движок и язык **Русский**
+3. Скачайте языковой пакет если нужно
+
+android.useAndroidX=true
+android.enableJetifier=true
+
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "BatteryMonitor"
+include ':app'
+
+plugins {
+    id 'com.android.application' version '8.2.0' apply false
+}
